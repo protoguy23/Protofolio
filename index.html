@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProtoFolio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: #0f172a; color: #f8fafc; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+    header { text-align: center; padding: 3rem 1rem 2.5rem; background: linear-gradient(135deg, #1e293b, #0f172a); border-bottom: 1px solid #334155; position: relative; }
+    header h1 { font-size: 2.75rem; margin-bottom: 0.25rem; letter-spacing: -0.5px; }
+    header p { color: #38bdf8; font-size: 1.1rem; font-family: monospace; margin-bottom: 1.5rem; }
+    .btn-admin-toggle { position: absolute; top: 1rem; right: 1rem; background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .btn-admin-toggle:hover { color: #fff; border-color: #38bdf8; }
+    .controles { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.75rem; }
+    #busca { width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #334155; background-color: #0f172a; color: #f8fafc; font-size: 1rem; }
+    #busca:focus { outline: none; border-color: #38bdf8; }
+    .filtros { display: flex; justify-content: center; gap: 0.5rem; }
+    .filtro-btn { background-color: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 0.4rem 1rem; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+    .filtro-btn.ativo, .filtro-btn:hover { background-color: #38bdf8; color: #082f49; border-color: #38bdf8; }
+    main { max-width: 1100px; width: 100%; margin: 2.5rem auto; padding: 0 1.5rem; flex-grow: 1; }
+    section { margin-bottom: 3.5rem; }
+    h2 { font-size: 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid #38bdf8; padding-left: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; }
+    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .card img { width: 100%; height: 180px; object-fit: cover; background-color: #0f172a; }
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+    .tag { background-color: #0f172a; color: #38bdf8; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-family: monospace; }
+    .card-body h3 { margin-bottom: 0.5rem; font-size: 1.25rem; }
+    .card-body p { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1.5rem; flex-grow: 1; }
+    .btn { display: inline-block; text-align: center; padding: 0.75rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 1rem; width: 100%; }
+    .btn:hover { opacity: 0.9; }
+    .btn-jogo { background-color: #10b981; color: #022c22; }
+    .btn-site { background-color: #38bdf8; color: #082f49; }
+    footer { text-align: center; padding: 1.5rem; border-top: 1px solid #1e293b; color: #64748b; font-size: 0.9rem; }
+    /* Modal Admin */
+    #painel-admin { display: none; max-width: 700px; margin: 2rem auto; padding: 0 1.5rem; }
+    .admin-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .admin-box h3 { margin-bottom: 1rem; color: #38bdf8; }
+    .admin-box input, .admin-box textarea, .admin-box select { width: 100%; padding: 0.75rem; margin-bottom: 0.75rem; border-radius: 8px; border: 1px solid #334155; background-color: #0f172a; color: #f8fafc; }
+    .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #334155; }
+    .btn-del { background-color: #ef4444; color: white; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="btn-admin-toggle" onclick="alternarAdmin()">⚙️ Admin</button>
+    <h1>ProtoFolio</h1>
+    <p>protoguy23’s stuff</p>
+    
+    <div class="controles" id="barra-controles">
+      <input type="text" id="busca" placeholder="🔍 Buscar jogo, site ou tag...">
+      <div class="filtros">
+        <button class="filtro-btn ativo" data-filtro="todos">Todos</button>
+        <button class="filtro-btn" data-filtro="jogo">🎮 Jogos</button>
+        <button class="filtro-btn" data-filtro="site">🌐 Sites</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAINEL ADMIN OCULTO -->
+  <div id="painel-admin">
+    <div class="admin-box">
+      <h3>🔑 Token Read-Write do Turso (Salvo só no seu navegador)</h3>
+      <input type="password" id="token-admin" placeholder="Cole seu Token Read-Write aqui">
+    </div>
+
+    <div class="admin-box">
+      <h3>➕ Adicionar Novo Jogo ou Site</h3>
+      <form id="form-projeto">
+        <input type="text" id="titulo" placeholder="Nome do Jogo ou Site" required>
+        <textarea id="descricao" placeholder="Descrição curta..." rows="2" required></textarea>
+        <select id="tipo">
+          <option value="jogo">🎮 Jogo (Download)</option>
+          <option value="site">🌐 Site (Abrir Link)</option>
+        </select>
+        <input type="url" id="url" placeholder="Link do site ou download direto" required>
+        <input type="url" id="imagem_url" placeholder="Link da imagem de capa (opcional)">
+        <input type="text" id="tags" placeholder="Tags (ex: Godot, 2D, Web)">
+        <button type="submit" class="btn btn-jogo">💾 Salvar no Turso</button>
+      </form>
+    </div>
+
+    <div class="admin-box">
+      <h3>🗑️ Gerenciar Projetos</h3>
+      <div id="lista-admin">Carregando...</div>
+    </div>
+  </div>
+
+  <!-- VITRINE PRINCIPAL -->
+  <main id="vitrine-principal">
+    <section id="secao-jogos">
+      <h2>🎮 Games for download</h2>
+      <div id="lista-jogos" class="grid">Loading...</div>
+    </section>
+
+    <section id="secao-sites">
+      <h2>🌐 Web and Projects</h2>
+      <div id="lista-sites" class="grid">Loading...</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made by <strong>protoguy23</strong></p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // COLE SUAS CHAVES DO TURSO AQUI EMBAIXO:
+    // ==========================================
+    const TURSO_URL = "libsql://prt23-protoguy23.aws-us-west-2.turso.io";
+    const TURSO_AUTH_TOKEN = "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTcyODkxODIsImlkIjoiMDFhMjc2YmUtZjEwMS03NjY1LWExYjYtYWIxZGE1YjJhMDE3Iiwia2lkIjoibzlMSk5BNVZrSEZIN0gybzJ0OG1PNUlYN0doZUlkdjBYaVBXdmNzOXhYMCIsInJpZCI6ImRhNDg3NjFjLTAyZTktNGI2Zi1iY2Q1LTYzZTYxOGRhNTI2NiJ9.vnoIRBqYh-3VuvFvKgCMlsp6X_XxHN52ZW6qoFAqSPQnPfTxvcz0esTS7wNe-cgZNhFzssJleAGCrSdEAXrUAA";
+    // ==========================================
+
+    let todosProjetos = [];
+    let filtroAtual = 'todos';
+    let modoAdmin = false;
+
+    function alternarAdmin() {
+      modoAdmin = !modoAdmin;
+      document.getElementById('painel-admin').style.display = modoAdmin ? 'block' : 'none';
+      document.getElementById('vitrine-principal').style.display = modoAdmin ? 'none' : 'block';
+      document.getElementById('barra-controles').style.display = modoAdmin ? 'none' : 'flex';
+      if (modoAdmin) renderizarAdmin();
+    }
+
+    async function buscarProjetos() {
+      const resposta = await fetch(`${TURSO_URL}/v2/pipeline`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${TURSO_READ_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requests: [
+            { type: "execute", stmt: { sql: "SELECT id, titulo, descricao, tipo, url, imagem_url, tags FROM projetos ORDER BY id DESC" } },
+            { type: "close" }
+          ]
+        })
+      });
+      const dados = await resposta.json();
+      return dados.results[0].response.result.rows.map(row => ({
+        id: row[0].value,
+        titulo: row[1].value,
+        descricao: row[2].value,
+        tipo: row[3].value,
+        url: row[4].value,
+        imagemUrl: row[5]?.value || 'https://protoguy23.itch.io',
+        tags: row[6]?.value || ''
+      }));
+    }
+
+    function renderizar() {
+      const containerJogos = document.getElementById('lista-jogos');
+      const containerSites = document.getElementById('lista-sites');
+      const termo = document.getElementById('busca').value.toLowerCase();
+      
+      document.getElementById('secao-jogos').style.display = (filtroAtual === 'todos' || filtroAtual === 'jogo') ? 'block' : 'none';
+      document.getElementById('secao-sites').style.display = (filtroAtual === 'todos' || filtroAtual === 'site') ? 'block' : 'none';
+
+      containerJogos.innerHTML = '';
+      containerSites.innerHTML = '';
+
+      const filtrados = todosProjetos.filter(p => 
+        p.titulo.toLowerCase().includes(termo) || 
+        p.descricao.toLowerCase().includes(termo) ||
+        p.tags.toLowerCase().includes(termo)
+      );
+
+      filtrados.forEach(item => {
+        const ehJogo = item.tipo === 'jogo';
+        const tagsHtml = item.tags ? item.tags.split(',').map(t => `<span class="tag">${t.trim()}</span>`).join('') : '';
+
+        const card = `
+          <div class="card">
+            <img src="${item.imagemUrl}" alt="${item.titulo}">
+            <div class="card-body">
+              <div class="tags">${tagsHtml}</div>
+              <h3>${item.titulo}</h3>
+              <p>${item.descricao}</p>
+              <a href="${item.url}" target="_blank" ${ehJogo ? 'download' : ''} class="btn ${ehJogo ? 'btn-jogo' : 'btn-site'}">
+                ${ehJogo ? '⬇️ Download' : '🔗 Open Website'}
+              </a>
+            </div>
+          </div>
+        `;
+        if (ehJogo) containerJogos.innerHTML += card;
+        else containerSites.innerHTML += card;
+      });
+
+      if (!containerJogos.innerHTML) containerJogos.innerHTML = '<p style="color:#64748b">Nenhum jogo encontrado.</p>';
